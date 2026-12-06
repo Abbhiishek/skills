@@ -13,6 +13,7 @@ This repo is my personal collection. Each skill is small, focused and written to
 | Skill | What it does | Use it when |
 |---|---|---|
 | [`applied-ai-engineering`](applied-ai-engineering/SKILL.md) | A playbook of strategies for building production agentic LLM systems, especially chat agents with many tools. It covers tool design and loading, the agent loop, context and memory, retrieval, streaming chat UX, prompts, guardrails, evals, cost and latency, observability and failure handling. It ships with sourced research notes as references. | Designing, building or reviewing an agent or LLM feature: tool schemas, agent loops, RAG, memory, an eval plan, or a production rollout. |
+| [`nextjs-conventions`](nextjs-conventions/SKILL.md) | My conventions for Next.js App Router apps (16+): each route owns its page, server action, data and schema; zod everywhere; Tailwind + shadcn/ui theme tokens; main content within 500 ms; and the production basics agents usually miss. Ships with detail references and a zero-dependency checker script. | Creating, structuring or reviewing routes, pages, forms, server actions, data fetching or page performance in a Next.js app. |
 
 More skills will be added over time.
 
@@ -61,7 +62,7 @@ Restart the agent if a new skill doesn't show up.
 
 ## Use
 
-Skills load on their own when your request matches their description. For example, "design the tool layer for my support chatbot" picks up `applied-ai-engineering`.
+Skills load on their own when your request matches their description. For example, "design the tool layer for my support chatbot" picks up `applied-ai-engineering`, and "add a settings page with a form" in a Next.js app picks up `nextjs-conventions`.
 
 You can also call one by name:
 
@@ -79,7 +80,8 @@ skills/
 │   └── marketplace.json  # lists the mods for /plugin install
 ├── <skill-name>/
 │   ├── SKILL.md          # frontmatter (name, description) + instructions
-│   └── references/       # optional deeper material the skill points to
+│   ├── references/       # optional deeper material the skill points to
+│   └── scripts/          # optional helper scripts (e.g. a checker)
 └── mods/
     └── <mod-name>/
         ├── .claude-plugin/plugin.json
