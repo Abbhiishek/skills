@@ -1,0 +1,1 @@
+{ "name": "voice-cleaner", "version": "0.1.0", "description": "Strips filler words and dictation slips from your prompts before Claude reads them, with a line saying what changed", "types": "./types/index.d.ts" }

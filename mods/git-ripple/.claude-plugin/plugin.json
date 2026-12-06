@@ -1,0 +1,1 @@
+{ "name": "git-ripple", "version": "0.1.0", "description": "A row above the prompt with the branch and how many files are staged, unstaged and untracked", "types": "./types/index.d.ts" }

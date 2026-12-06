@@ -25,7 +25,10 @@ A mod is a Claude Code plugin that changes Claude Code's own interface or behavi
 
 | Mod | What it does |
 |---|---|
-| [`stats-ripple`](mods/stats-ripple/README.md) | A row above the prompt with context, 5h and 7d limits, session cost, session time and running agents, plus a ✓ to resolve (archive) the chat in the desktop app. |
+| [`stats-ripple`](mods/stats-ripple/README.md) | A row above the prompt with context, 5h and 7d limits, session cost (with an optional `/limit`), session time and running agents, plus a ✓ to resolve (archive) the chat in the desktop app. |
+| [`git-ripple`](mods/git-ripple/README.md) | A row above the prompt with the branch and how many files are staged, unstaged and untracked. |
+| [`voice-cleaner`](mods/voice-cleaner/README.md) | Strips filler words and dictation slips from your prompts before Claude reads them, with a line saying what changed. |
+| [`hyper-themes`](mods/hyper-themes/README.md) | 16 themes for the Claude desktop app, a `/hyper` gallery, and your own themes from a palette. |
 
 Install one at the prompt of a Claude Code session:
 
@@ -33,7 +36,7 @@ Install one at the prompt of a Claude Code session:
 /plugin install stats-ripple --marketplace Abbhiishek/skills
 ```
 
-From a shell: `claude plugin install stats-ripple --marketplace Abbhiishek/skills`. In the desktop app: click + next to the prompt box, then Plugins, Add marketplace with `Abbhiishek/skills`, then Add plugin.
+Swap in any mod's name from the table. From a shell: `claude plugin install stats-ripple --marketplace Abbhiishek/skills`. In the desktop app: click + next to the prompt box, then Plugins, Add marketplace with `Abbhiishek/skills`, then Add plugin.
 
 ---
 

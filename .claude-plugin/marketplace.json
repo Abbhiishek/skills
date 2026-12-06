@@ -6,7 +6,22 @@
     {
       "name": "stats-ripple",
       "source": "./mods/stats-ripple",
-      "description": "Context, plan limits, cost, session time and running agents above the prompt, with a resolve tick"
+      "description": "Context, plan limits, cost with an optional limit, session time and running agents above the prompt, with a resolve tick"
+    },
+    {
+      "name": "git-ripple",
+      "source": "./mods/git-ripple",
+      "description": "The branch and how many files are staged, unstaged and untracked, above the prompt"
+    },
+    {
+      "name": "voice-cleaner",
+      "source": "./mods/voice-cleaner",
+      "description": "Strips filler words and dictation slips from your prompts before Claude reads them"
+    },
+    {
+      "name": "hyper-themes",
+      "source": "./mods/hyper-themes",
+      "description": "Themes for the Claude desktop app: a gallery with /hyper, or your own from a palette"
     }
   ]
 }

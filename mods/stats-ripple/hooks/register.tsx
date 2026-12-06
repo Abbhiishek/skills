@@ -2,12 +2,13 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register, SessionContextUsage } from 'claude-code'
 
 import type { Snap } from '../types'
-// Stats Ripple's own theme (cyber-city): the accent fills the bars, warn and err take
-// over as a meter fills, ok marks the cost.
-type Palette = { user: string; fg: string; muted: string; ok: string; warn: string; err: string }
 
+// The accent fills the bars, warn and err take over as a meter fills, ok marks the cost.
+type Palette = { accent: string; fg: string; muted: string; ok: string; warn: string; err: string }
+
+// Cyber City, used until Hyper Themes publishes a palette.
 const THEME: Palette = {
-  user: '#ff5599',
+  accent: '#ff5599',
   fg: '#f3e8ff',
   muted: '#a58bb8',
   ok: '#5ef0a0',
@@ -15,7 +16,16 @@ const THEME: Palette = {
   err: '#ff4d6a',
 }
 
+// Hyper Themes' active palette; not in this mod's contract, so read untyped.
+const paletteOf = async ($: EngineInterface): Promise<Palette> => {
+  const got = (await $.state.get({ plugin: 'hyper-themes', key: 'palette' } as never)) as { value?: unknown } | null
+  const p = got?.value as Partial<Palette> | null | undefined
+  return p ? { ...THEME, ...p } : THEME
+}
+
 const REFRESH_MS = 5000
+// From this share of the compact limit the context bar offers a Compact button.
+const COMPACT_AT = 85
 // Below this many cells the limit bars and the word "agents" are dropped.
 const NARROW = 72
 
@@ -27,6 +37,32 @@ const snapAtom = atom({ plugin: 'stats-ripple', key: 'snap' } as const, {
   agents: 0,
   minutes: 0,
 } as Snap)
+
+const limitAtom = atom({ plugin: 'stats-ripple', key: 'limit' } as const, null as number | null)
+const warnedAtom = atom({ plugin: 'stats-ripple', key: 'warned' } as const, 0)
+
+const usd = (n: number) => `$${n.toFixed(2)}`
+const usdShort = (n: number) => (Number.isInteger(n) ? `$${n}` : usd(n))
+
+// One pop-up at 80% of the limit and one once it is passed, each once per limit.
+const checkLimit = async ($: EngineInterface, cost: number | null) => {
+  const limit = await read($, limitAtom)
+  if (limit === null || cost === null) return
+  const warned = await read($, warnedAtom)
+  if (cost >= limit && warned < 100) {
+    await update($, warnedAtom, () => 100)
+    $.ui.toast(`Over your ${usdShort(limit)} session limit: ${usd(cost)}`, { timeoutMs: 15000 })
+  } else if (cost >= limit * 0.8 && cost < limit && warned < 80) {
+    await update($, warnedAtom, () => 80)
+    $.ui.toast(`${usd(cost)} of your ${usdShort(limit)} session limit`, { timeoutMs: 10000 })
+  }
+}
+
+const compact = async ($: EngineInterface) => {
+  await $.session.compact().catch((err: unknown) => {
+    $.ui.toast(`Couldn't compact: ${String(err)}`)
+  })
+}
 
 // The resolve button's first press arms it; a second within this window archives.
 const isConfirming = atom({ plugin: 'stats-ripple', key: 'isConfirming' } as const, false)
@@ -63,7 +99,10 @@ const limitLabel = (kind: string) => {
 }
 
 // The accent, then warn from 80%, then err from 95%.
-const meterColor = (percent: number, p: Palette) => (percent >= 95 ? p.err : percent >= 80 ? p.warn : p.user)
+const meterColor = (percent: number, p: Palette) => (percent >= 95 ? p.err : percent >= 80 ? p.warn : p.accent)
+
+// The cost bar: ok until 80% of the limit, then warn, then err once passed.
+const costColor = (percent: number, p: Palette) => (percent >= 100 ? p.err : percent >= 80 ? p.warn : p.ok)
 
 const bar = (percent: number, color: string, track: string, width: number) => {
   const w = Math.round((Math.max(0, Math.min(100, percent)) / 100) * width)
@@ -112,18 +151,44 @@ const refresh = async ($: EngineInterface) => {
   const shown = (s: Snap) =>
     JSON.stringify([s.context, s.limits, s.cost === null ? null : s.cost.toFixed(2), s.agents, s.minutes])
   if (shown(prev) !== shown(snap)) await update($, snapAtom, () => snap)
+  await checkLimit($, snap.cost)
 }
 
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     const result = await next(e)
 
+    await $.command.register({
+      name: 'limit',
+      description: 'Set a cost limit for this session: /limit 10 · /limit off · /limit to see it',
+    })
     await refresh($)
     $.clock.every(REFRESH_MS, () => {
       void refresh($).catch(() => {})
     })
 
     return result
+  })
+
+  on('command.run', { command: 'limit' }, async ($, e) => {
+    const arg = e.args.trim().replace(/^\$/, '')
+    if (arg === '') {
+      const limit = await read($, limitAtom)
+      return { text: limit === null ? 'No cost limit for this session. Set one with /limit 10.' : `Session limit: ${usdShort(limit)}.` }
+    }
+    if (arg === 'off' || arg === 'none') {
+      await update($, limitAtom, () => null)
+      await update($, warnedAtom, () => 0)
+      return { text: 'Cost limit removed.' }
+    }
+    const amount = Number(arg)
+    if (!Number.isFinite(amount) || amount <= 0) return { text: 'Give the limit in dollars, like /limit 10 or /limit 2.50.' }
+
+    await update($, limitAtom, () => amount)
+    await update($, warnedAtom, () => 0)
+    const cost = (await read($, snapAtom)).cost
+    await checkLimit($, cost)
+    return { text: `Session limit set to ${usdShort(amount)}${cost === null ? '' : `; ${usd(cost)} spent so far`}.` }
   })
 
   on('turn.complete', async ($, e, next) => {
@@ -141,8 +206,11 @@ export const register: Register = on => {
     const Svg = 'Svg' in ui ? ui.Svg : null
     const isNarrow = e.props.bodyColumns < NARROW
     const ctx = s.context ?? 0
-    const p = THEME
+    const p = await paletteOf($)
     const confirming = await read($, isConfirming)
+    const limit = await read($, limitAtom)
+    const costPct = limit !== null && s.cost !== null ? Math.round((s.cost / limit) * 100) : null
+    const canCompact = ctx >= COMPACT_AT && !e.props.isWorking
 
     const meter = (key: string, label: string, percent: number, width: number, cells: number) => (
       <Box key={key} flexDirection="row" alignItems="center" columnGap={1} flexShrink={0}>
@@ -164,6 +232,7 @@ export const register: Register = on => {
     return (
       <Box flexDirection="row" alignItems="center" columnGap={2} flexWrap="nowrap" overflow="hidden" paddingX={1}>
         {meter('ctx', 'Context', ctx, 90, 10)}
+        {canCompact ? <Button key="compact" label="Compact now" plain onPress={() => compact($)} /> : null}
         {s.limits.map(l =>
           isNarrow ? (
             <Box key={l.label} flexDirection="row" columnGap={1} flexShrink={0}>
@@ -176,8 +245,29 @@ export const register: Register = on => {
         )}
         <Box flexGrow={1} flexShrink={1} />
         {s.cost !== null ? (
-          <Box flexDirection="row" columnGap={1} flexShrink={0}>
-            <Text bold color={p.ok}>{`$${s.cost.toFixed(2)}`}</Text>
+          <Box flexDirection="row" alignItems="center" columnGap={1} flexShrink={0}>
+            {costPct !== null && limit !== null ? (
+              <>
+                {Svg ? (
+                  <Svg
+                    source={bar(costPct, costColor(costPct, p), p.muted, 56)}
+                    alt={`${usd(s.cost)} of ${usdShort(limit)}`}
+                    width={56}
+                    height={6}
+                  />
+                ) : (
+                  <Text color={costColor(costPct, p)}>{textBar(costPct, 5)}</Text>
+                )}
+                <Text bold color={costColor(costPct, p)}>
+                  {usd(s.cost)}
+                </Text>
+                <Text color={p.muted}>{`/ ${usdShort(limit)}`}</Text>
+              </>
+            ) : (
+              <Text bold color={p.ok}>
+                {usd(s.cost)}
+              </Text>
+            )}
           </Box>
         ) : null}
         <Box flexDirection="row" columnGap={1} flexShrink={0}>
@@ -185,7 +275,7 @@ export const register: Register = on => {
           <Text bold color={p.fg}>{duration(s.minutes)}</Text>
         </Box>
         <Box flexDirection="row" columnGap={1} flexShrink={0}>
-          <Text color={s.agents > 0 ? p.user : p.muted}>●</Text>
+          <Text color={s.agents > 0 ? p.accent : p.muted}>●</Text>
           <Text bold color={p.fg}>{String(s.agents)}</Text>
           {isNarrow ? null : <Text color={p.muted}>{s.agents === 1 ? 'agent' : 'agents'}</Text>}
         </Box>

@@ -1,0 +1,1 @@
+{ "name": "hyper-themes", "version": "0.1.0", "description": "Themes for the Claude desktop app: pick one from a gallery with /theme, or make your own from a palette", "types": "./types/index.d.ts" }

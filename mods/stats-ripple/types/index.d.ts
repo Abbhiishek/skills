@@ -14,6 +14,10 @@ declare module 'claude-code' {
     'stats-ripple': {
       snap: Snap
       isConfirming: boolean
+      // The session's cost limit in USD (/limit), or null for none.
+      limit: number | null
+      // The highest warning already shown for the limit: 0, 80 or 100 (percent).
+      warned: number
     }
   }
 }
