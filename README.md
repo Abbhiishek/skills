@@ -1,7 +1,76 @@
-# Skills
+# skills
 
-Agent skills by Abhishek.
+> The agent skills I use every day with **Claude Code** and **Codex**.
 
-| Skill | What it does |
-|---|---|
-| [applied-ai-engineering](applied-ai-engineering/SKILL.md) | Strategies and patterns for building agentic, tool-heavy chat systems (tools, agent loop, context and memory, RAG, streaming UX, evals, guardrails, cost, observability, failure handling). |
+A skill is a folder with a `SKILL.md` file: a short playbook that an AI coding agent loads when a task matches it. Skills follow the open [Agent Skills](https://agentskills.io) format, so the same folder works in Claude Code, Codex and other agents that support it.
+
+This repo is my personal collection. Each skill is small, focused and written to be picked up automatically when it's relevant.
+
+---
+
+## Skills
+
+| Skill | What it does | Use it when |
+|---|---|---|
+| [`applied-ai-engineering`](applied-ai-engineering/SKILL.md) | A playbook of strategies for building production agentic LLM systems, especially chat agents with many tools. It covers tool design and loading, the agent loop, context and memory, retrieval, streaming chat UX, prompts, guardrails, evals, cost and latency, observability and failure handling. It ships with sourced research notes as references. | Designing, building or reviewing an agent or LLM feature: tool schemas, agent loops, RAG, memory, an eval plan, or a production rollout. |
+
+More skills will be added over time.
+
+---
+
+## Install
+
+The [`skills`](https://github.com/vercel-labs/skills) CLI copies a skill into the right folder for your agent. It works for both Claude Code and Codex, and needs Node.js 22.20 or later.
+
+```bash
+# Pick skills and agents interactively
+npx skills add Abbhiishek/skills
+
+# One skill, for Claude Code
+npx skills add Abbhiishek/skills --skill applied-ai-engineering -a claude-code -g
+
+# One skill, for Codex
+npx skills add Abbhiishek/skills --skill applied-ai-engineering -a codex -g
+```
+
+- `-g` installs globally, so the skill is available in every project. Leave it out to install into the current project only.
+- `--skill` picks one skill; leave it out to choose from a list.
+- `npx skills list` shows what you have installed.
+
+Restart the agent if a new skill doesn't show up.
+
+---
+
+## Use
+
+Skills load on their own when your request matches their description. For example, "design the tool layer for my support chatbot" picks up `applied-ai-engineering`.
+
+You can also call one by name:
+
+- **Claude Code:** `/applied-ai-engineering`
+- **Codex:** `$applied-ai-engineering`
+
+---
+
+## Repo layout
+
+```text
+skills/
+├── README.md
+└── <skill-name>/
+    ├── SKILL.md          # frontmatter (name, description) + instructions
+    └── references/       # optional deeper material the skill points to
+```
+
+## Adding a skill
+
+1. Create a folder named after the skill, in kebab-case.
+2. Add a `SKILL.md` with `name` and `description` frontmatter. The description decides when the agent loads the skill, so say what it does and when to use it.
+3. Keep `SKILL.md` short, and move long material into `references/`.
+4. Add a row to the table above.
+
+## References
+
+- [Claude Code skills docs](https://code.claude.com/docs/en/skills)
+- [Codex skills docs](https://learn.chatgpt.com/docs/build-skills)
+- [`skills` CLI](https://github.com/vercel-labs/skills)
