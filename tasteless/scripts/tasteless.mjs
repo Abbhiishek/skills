@@ -9,35 +9,46 @@ const USAGE = `tasteless: remember how the user likes things done
 
   where                         print the global and project taste folders
   query [terms…] [--tags a,b] [--scope project|global|all] [--all]
-                                tastes matching any term or tag; project first
+                                matching tastes in full, project first. Tags score highest, then
+                                words found anywhere in a taste. A project taste hides a global
+                                one with the same name. Shows 25 unless --all.
   list [--scope …]              every taste, one line each
-  show <name> [--scope …]       one taste in full
+  show <name> [--scope …]       one taste file in full
   add --name n --rule "…" --tags a,b [--scope project|global] [--why "…"]
       [--source stated|confirmed|inferred] [--example "…"]
-                                save a taste; an existing name is updated and its strength goes up
-  forget <name> [--scope …]     delete a taste
+                                save a taste (scope defaults to global). An existing name is
+                                updated: tags merge, strength goes up, earlier notes are kept.
+  forget <name> [--scope …]     delete a taste; without --scope the project copy goes first
   move <name> --to project|global
                                 move a taste between scopes
-  init [--pointer <file>]       create the folders; --pointer adds the load line to an
-                                agent instructions file (CLAUDE.md, AGENTS.md) once
-  index                         rebuild INDEX.md in both scopes
+  init [--pointer <file>]       create the folders; --pointer adds a short "use tasteless"
+                                section to an instructions file (CLAUDE.md, AGENTS.md), once
+  index                         rebuild INDEX.md in both scopes after hand edits
+
+Any command: --project <dir>    use <dir> as the project root instead of finding it from
+                                the current folder
 
 Global folder: $TASTELESS_HOME or ~/.tasteless. Project folder: <project root>/.tasteless,
 where the project root is the nearest folder above the current one holding .git.`
 
 // ---------- arguments ----------
+// Switches take no value and are true when given. Every other flag needs a value and is a string.
+const SWITCHES = new Set(['all'])
+const VALUE_FLAGS = new Set(['tags', 'scope', 'name', 'rule', 'why', 'source', 'example', 'pointer', 'to', 'project'])
 const argv = process.argv.slice(2)
 const cmd = argv[0] ?? 'help'
 const flags = {}
 const rest = []
 for (let i = 1; i < argv.length; i++) {
   const a = argv[i]
-  if (a.startsWith('--')) {
-    const key = a.slice(2)
-    const next = argv[i + 1]
-    if (next === undefined || next.startsWith('--')) flags[key] = true
-    else { flags[key] = next; i++ }
-  } else rest.push(a)
+  if (!a.startsWith('--')) { rest.push(a); continue }
+  const key = a.slice(2)
+  if (SWITCHES.has(key)) { flags[key] = true; continue }
+  if (!VALUE_FLAGS.has(key)) fail(`Unknown flag --${key}. Run "help" for the commands.`)
+  const next = argv[i + 1]
+  if (next === undefined || next.startsWith('--')) fail(`--${key} needs a value.`)
+  flags[key] = next
+  i++
 }
 
 // ---------- locations ----------
@@ -154,8 +165,8 @@ const commands = {
 
   init: () => {
     for (const s of scopesFor('all')) console.log(`ready: ${ensure(s)}`)
-    if (flags.pointer && flags.pointer !== true) {
-      const file = path.resolve(String(flags.pointer).replace(/^~(?=$|[\\/])/, os.homedir()))
+    if (flags.pointer) {
+      const file = path.resolve(flags.pointer.replace(/^~(?=$|[\\/])/, os.homedir()))
       const marker = '<!-- tasteless -->'
       const old = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : ''
       if (old.includes(marker)) return console.log(`pointer already in ${file}`)
@@ -205,22 +216,21 @@ const commands = {
   },
 
   add: () => {
-    const scope = flags.scope && flags.scope !== true ? flags.scope : 'global'
+    const scope = flags.scope ?? 'global'
     scopesFor(scope)
     const name = slug(flags.name || flags.rule || '')
     if (!name) fail('add needs --name (or --rule).')
     const dir = ensure(scope)
     const file = path.join(dir, 'tastes', `${name}.md`)
     const old = fs.existsSync(file) ? parse(fs.readFileSync(file, 'utf8'), file) : null
-    if (!old && (!flags.rule || flags.rule === true)) fail('A new taste needs --rule "…".')
-    const notes = [flags.why && flags.why !== true ? `Why: ${flags.why}` : '', flags.example && flags.example !== true ? `Example: ${flags.example}` : '']
-      .filter(Boolean).join('\n\n')
+    if (!old && !flags.rule) fail('A new taste needs --rule "…".')
+    const notes = [flags.why && `Why: ${flags.why}`, flags.example && `Example: ${flags.example}`].filter(Boolean).join('\n\n')
     const rank = { inferred: 0, stated: 1, confirmed: 2 }
-    const source = flags.source && flags.source !== true ? flags.source : old?.source ?? 'stated'
+    const source = flags.source ?? old?.source ?? 'stated'
     if (!(source in rank)) fail('--source must be stated, confirmed or inferred.')
     const t = {
       name,
-      rule: flags.rule && flags.rule !== true ? flags.rule : old.rule,
+      rule: flags.rule ?? old.rule,
       tags: [...new Set([...(old?.tags ?? []), ...splitList(flags.tags)])],
       scope,
       source: old && rank[old.source] > rank[source] ? old.source : source,

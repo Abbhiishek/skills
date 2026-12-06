@@ -16,7 +16,7 @@ Each folder has `INDEX.md`, one line per taste, and `tastes/<name>.md` per taste
 node <this skill's folder>/scripts/tasteless.mjs <command>
 ```
 
-`references/format.md` covers the file format, tag names and every command.
+Run `help` for every command and flag. `references/format.md` covers the file format and tag names.
 
 ## 1. Before the task: load the taste
 
@@ -53,7 +53,7 @@ If your tools include a question tool such as AskUserQuestion, use it with those
 ## 4. Saving
 
 ```bash
-node scripts/tasteless.mjs add --scope global --name ts-arrow-functions \
+node <this skill's folder>/scripts/tasteless.mjs add --scope global --name ts-arrow-functions \
   --rule "Write TypeScript helpers as const arrow functions, not function declarations." \
   --tags typescript,functions,style --source stated \
   --why "User asked for it; the default kept slipping back." \
@@ -72,8 +72,8 @@ When a new instruction contradicts a saved taste, follow the instruction. Then a
 `add` creates the folders itself. Only after you save the user's first taste, if their always-loaded instructions file has no `<!-- tasteless -->` section, offer once to add one. A skill loads only when its description matches the request, and this pointer makes sure tastes are read in every session. **Ask before changing these files.**
 
 ```bash
-node scripts/tasteless.mjs init --pointer ~/.claude/CLAUDE.md   # Claude Code, every project
-node scripts/tasteless.mjs init --pointer ~/.codex/AGENTS.md    # Codex, every project
+node <this skill's folder>/scripts/tasteless.mjs init --pointer ~/.claude/CLAUDE.md   # Claude Code, every project
+node <this skill's folder>/scripts/tasteless.mjs init --pointer ~/.codex/AGENTS.md    # Codex, every project
 ```
 
 A project's `.tasteless/` can be committed so the team shares its taste, or listed in `.gitignore` to keep it personal. Ask the user which they want the first time a project taste is saved.

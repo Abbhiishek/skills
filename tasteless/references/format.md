@@ -48,14 +48,4 @@ Use lowercase kebab-case. Choose from these before inventing a new tag, so queri
 
 ## Commands
 
-| Command | Does |
-|---|---|
-| `where` | Prints both folders. |
-| `init [--pointer <file>]` | Creates the folders. `--pointer` appends a short "use tasteless" section to an instructions file, only once. |
-| `query [terms…] [--tags a,b] [--scope project\|global\|all] [--all]` | Lists matching tastes in full, project first. Tags score highest, then words found anywhere in the taste. A project taste hides a global taste with the same name. Shows 25 unless `--all`. |
-| `list [--scope …]` | Every taste, one line each. |
-| `show <name>` | One taste file in full. |
-| `add --name --rule --tags [--scope] [--source] [--why] [--example]` | Saves a taste or updates one with the same name: merges the tags, raises the strength and keeps the earlier notes. `--scope` defaults to global. |
-| `forget <name> [--scope …]` | Deletes a taste. Without `--scope`, the project copy goes first. |
-| `move <name> --to project\|global` | Moves a taste between scopes. |
-| `index` | Rebuilds both `INDEX.md` files after hand edits. |
+The script's `help` is the one full list of commands and flags: run `node <this skill's folder>/scripts/tasteless.mjs help`.
