@@ -1,0 +1,1 @@
+{ "name": "skills-pruner", "version": "0.1.0", "description": "Audit the skills installed for Claude Code, Codex and Gemini, and prune, de-duplicate or restore them from one pane", "types": "./types/index.d.ts" }

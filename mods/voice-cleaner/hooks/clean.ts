@@ -61,7 +61,8 @@ export const clean = (text: string): { text: string; counts: Counts } => {
   const parts = text.split(/(```[\s\S]*?```|`[^`\n]*`)/)
   const out = parts.map((part, i) => (i % 2 === 1 ? part : cleanProse(part, counts))).join('')
 
-  return { text: out.trim(), counts }
+  const trimmed = out.trim()
+  return { text: trimmed.charAt(0).toUpperCase() + trimmed.slice(1), counts }
 }
 
 export const summaryOf = (c: Counts): string => {

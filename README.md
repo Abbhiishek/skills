@@ -29,6 +29,7 @@ A mod is a Claude Code plugin that changes Claude Code's own interface or behavi
 | [`git-ripple`](mods/git-ripple/README.md) | A row above the prompt with the branch and how many files are staged, unstaged and untracked. |
 | [`voice-cleaner`](mods/voice-cleaner/README.md) | Strips filler words and dictation slips from your prompts before Claude reads them, with a line saying what changed. |
 | [`hyper-themes`](mods/hyper-themes/README.md) | 16 themes for the Claude desktop app, a `/hyper` gallery, and your own themes from a palette. |
+| [`skills-pruner`](mods/skills-pruner/README.md) | Audits the skills installed for Claude Code, Codex and Gemini, and prunes, de-duplicates or restores them from one `/prune` pane. |
 
 Install one at the prompt of a Claude Code session:
 

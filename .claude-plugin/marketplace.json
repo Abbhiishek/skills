@@ -22,6 +22,11 @@
       "name": "hyper-themes",
       "source": "./mods/hyper-themes",
       "description": "Themes for the Claude desktop app: a gallery with /hyper, or your own from a palette"
+    },
+    {
+      "name": "skills-pruner",
+      "source": "./mods/skills-pruner",
+      "description": "Audit the skills installed for Claude Code, Codex and Gemini, and prune, de-duplicate or restore them from one pane"
     }
   ]
 }
