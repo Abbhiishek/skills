@@ -1,6 +1,6 @@
 # skills
 
-> The agent skills I use every day with **Claude Code** and **Codex**.
+> The agent skills and Claude Code mods I use every day with **Claude Code** and **Codex**.
 
 A skill is a folder with a `SKILL.md` file: a short playbook that an AI coding agent loads when a task matches it. Skills follow the open [Agent Skills](https://agentskills.io) format, so the same folder works in Claude Code, Codex and other agents that support it.
 
@@ -15,6 +15,24 @@ This repo is my personal collection. Each skill is small, focused and written to
 | [`applied-ai-engineering`](applied-ai-engineering/SKILL.md) | A playbook of strategies for building production agentic LLM systems, especially chat agents with many tools. It covers tool design and loading, the agent loop, context and memory, retrieval, streaming chat UX, prompts, guardrails, evals, cost and latency, observability and failure handling. It ships with sourced research notes as references. | Designing, building or reviewing an agent or LLM feature: tool schemas, agent loops, RAG, memory, an eval plan, or a production rollout. |
 
 More skills will be added over time.
+
+---
+
+## Mods
+
+A mod is a Claude Code plugin that changes Claude Code's own interface or behaviour, written as a hooks module. Mods live in [`mods/`](mods) and install from this repo's plugin marketplace.
+
+| Mod | What it does |
+|---|---|
+| [`stats-ripple`](mods/stats-ripple/README.md) | A row above the prompt with context, 5h and 7d limits, session cost, session time and running agents, plus a ✓ to resolve (archive) the chat in the desktop app. |
+
+Install one at the prompt of a Claude Code session:
+
+```text
+/plugin install stats-ripple --marketplace Abbhiishek/skills
+```
+
+From a shell: `claude plugin install stats-ripple --marketplace Abbhiishek/skills`. In the desktop app: click + next to the prompt box, then Plugins, Add marketplace with `Abbhiishek/skills`, then Add plugin.
 
 ---
 
@@ -57,9 +75,15 @@ You can also call one by name:
 ```text
 skills/
 ├── README.md
-└── <skill-name>/
-    ├── SKILL.md          # frontmatter (name, description) + instructions
-    └── references/       # optional deeper material the skill points to
+├── .claude-plugin/
+│   └── marketplace.json  # lists the mods for /plugin install
+├── <skill-name>/
+│   ├── SKILL.md          # frontmatter (name, description) + instructions
+│   └── references/       # optional deeper material the skill points to
+└── mods/
+    └── <mod-name>/
+        ├── .claude-plugin/plugin.json
+        └── hooks/        # hooks.json + the hooks module
 ```
 
 ## Adding a skill

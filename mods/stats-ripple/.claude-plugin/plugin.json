@@ -1,0 +1,1 @@
+{ "name": "stats-ripple", "version": "0.1.0", "description": "Context, plan limits, cost, session time and running agents above the prompt, with a resolve tick", "types": "./types/index.d.ts" }

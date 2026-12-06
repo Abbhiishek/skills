@@ -1,0 +1,12 @@
+{
+  "name": "abbhiishek-skills",
+  "owner": { "name": "Abbhiishek" },
+  "metadata": { "description": "Claude Code mods from Abbhiishek/skills" },
+  "plugins": [
+    {
+      "name": "stats-ripple",
+      "source": "./mods/stats-ripple",
+      "description": "Context, plan limits, cost, session time and running agents above the prompt, with a resolve tick"
+    }
+  ]
+}
