@@ -104,3 +104,7 @@ skills/
 - [Claude Code skills docs](https://code.claude.com/docs/en/skills)
 - [Codex skills docs](https://learn.chatgpt.com/docs/build-skills)
 - [`skills` CLI](https://github.com/vercel-labs/skills)
+
+## License
+
+[MIT](LICENSE). Hyper Themes' palettes come from [claude-skins](https://github.com/hellosverre/claude-skins), also MIT.
