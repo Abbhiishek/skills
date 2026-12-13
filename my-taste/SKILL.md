@@ -38,7 +38,7 @@ A taste is a lasting preference about *how* things should be done that you could
 | **Pattern:** the codebase or their edits do something consistently that isn't enforced | Every hook returns a tuple | Ask, `--source inferred` if they say yes. |
 | **Repeat:** they restate a taste that is already saved | Saying "arrow functions" again | Run `add` with the same name to raise its strength. No need to ask. |
 
-**Don't save:** one-off instructions for this task; anything a config already enforces (tsconfig, ESLint, Prettier); facts about the code rather than preferences; secrets, credentials or personal data.
+**Don't save:** one-off instructions for this task; anything a config already enforces (tsconfig, ESLint, Prettier); facts about the code rather than preferences; secrets, credentials or personal data; how the user sounds in video scripts and posts when a post-studio voice profile exists (`~/.post-studio/voice.md`), since post-studio saves those corrections there and one place is enough.
 
 ## 3. Asking
 
