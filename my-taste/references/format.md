@@ -1,13 +1,13 @@
-# Tasteless reference
+# my-taste reference
 
 ## Layout
 
 ```text
-~/.tasteless/                 # global ($TASTELESS_HOME overrides)
+~/.my-taste/                 # global ($MY_TASTE_HOME overrides)
 ├── INDEX.md                  # generated: one line per taste, strongest first
 └── tastes/
     └── ts-arrow-functions.md
-<project root>/.tasteless/    # project: nearest folder above the cwd holding .git
+<project root>/.my-taste/    # project: nearest folder above the cwd holding .git
 ├── INDEX.md
 └── tastes/
     └── commit-style.md
@@ -48,4 +48,4 @@ Use lowercase kebab-case. Choose from these before inventing a new tag, so queri
 
 ## Commands
 
-The script's `help` is the one full list of commands and flags: run `node <this skill's folder>/scripts/tasteless.mjs help`.
+The script's `help` is the one full list of commands and flags: run `node <this skill's folder>/scripts/my-taste.mjs help`.

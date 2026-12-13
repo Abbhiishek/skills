@@ -1,19 +1,19 @@
 ---
-name: tasteless
+name: my-taste
 description: Remembers the user's taste across sessions, meaning the unwritten rules they follow everywhere or in one project (how they write TypeScript functions, name things, structure files, word commits, style UI, phrase copy). It reads the saved tastes before work and saves new ones when the user states, corrects or chooses something lasting. Use at the start of any coding, writing or design task; whenever the user says "always", "never", "from now on", "I prefer", "remember" or corrects how something was done; or when they ask what you know about their preferences.
 ---
 
-# Tasteless
+# my-taste
 
 The user shouldn't have to repeat themselves. Their taste lives in two folders, read at the start of a task and added to as you learn:
 
-- **Global** `~/.tasteless/` (or `$TASTELESS_HOME`): how they like things everywhere.
-- **Project** `<project root>/.tasteless/`: rules for this repo only. They win over global ones.
+- **Global** `~/.my-taste/` (or `$MY_TASTE_HOME`): how they like things everywhere.
+- **Project** `<project root>/.my-taste/`: rules for this repo only. They win over global ones.
 
 Each folder has `INDEX.md`, one line per taste, and `tastes/<name>.md` per taste. Use the script instead of editing files by hand; it keeps the index current. It needs Node and has no dependencies:
 
 ```bash
-node <this skill's folder>/scripts/tasteless.mjs <command>
+node <this skill's folder>/scripts/my-taste.mjs <command>
 ```
 
 Run `help` for every command and flag. `references/format.md` covers the file format and tag names.
@@ -53,7 +53,7 @@ If your tools include a question tool such as AskUserQuestion, use it with those
 ## 4. Saving
 
 ```bash
-node <this skill's folder>/scripts/tasteless.mjs add --scope global --name ts-arrow-functions \
+node <this skill's folder>/scripts/my-taste.mjs add --scope global --name ts-arrow-functions \
   --rule "Write TypeScript helpers as const arrow functions, not function declarations." \
   --tags typescript,functions,style --source stated \
   --why "User asked for it; the default kept slipping back." \
@@ -69,14 +69,14 @@ When a new instruction contradicts a saved taste, follow the instruction. Then a
 
 ## 5. After the first save
 
-`add` creates the folders itself. Only after you save the user's first taste, if their always-loaded instructions file has no `<!-- tasteless -->` section, offer once to add one. A skill loads only when its description matches the request, and this pointer makes sure tastes are read in every session. **Ask before changing these files.**
+`add` creates the folders itself. Only after you save the user's first taste, if their always-loaded instructions file has no `<!-- my-taste -->` section, offer once to add one. A skill loads only when its description matches the request, and this pointer makes sure tastes are read in every session. **Ask before changing these files.**
 
 ```bash
-node <this skill's folder>/scripts/tasteless.mjs init --pointer ~/.claude/CLAUDE.md   # Claude Code, every project
-node <this skill's folder>/scripts/tasteless.mjs init --pointer ~/.codex/AGENTS.md    # Codex, every project
+node <this skill's folder>/scripts/my-taste.mjs init --pointer ~/.claude/CLAUDE.md   # Claude Code, every project
+node <this skill's folder>/scripts/my-taste.mjs init --pointer ~/.codex/AGENTS.md    # Codex, every project
 ```
 
-A project's `.tasteless/` can be committed so the team shares its taste, or listed in `.gitignore` to keep it personal. Ask the user which they want the first time a project taste is saved.
+A project's `.my-taste/` can be committed so the team shares its taste, or listed in `.gitignore` to keep it personal. Ask the user which they want the first time a project taste is saved.
 
 ## 6. When asked "what do you know about my taste?"
 
